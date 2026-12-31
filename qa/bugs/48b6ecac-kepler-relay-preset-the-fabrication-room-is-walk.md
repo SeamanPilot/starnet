@@ -4,11 +4,11 @@ slug: kepler-relay-preset-the-fabrication-room-is-walk
 title: Kepler Relay preset: the fabrication room is walkable but not reachable from command
 surface: world
 severity: P2
-status: open
+status: fixed
 found: 2026-10-27
 lane: gate-seams
-fix:
-origin: unknown
+fix: f64c8efd8
+origin: audit
 ---
 
 # Kepler Relay preset: the fabrication room is walkable but not reachable from command
@@ -29,4 +29,4 @@ In the Kepler Relay station preset (the showcase layout built by `dev/kepler-sho
 
 ## Verdict
 
-_Filled in when the bug leaves the backlog: what was true, and why it is closed._
+Fixed by f64c8efd8 (2026-12-15, doorway spans and crew clearance). Checked by running `test/kepler-showcase.test.js` on the current tree with `frontend/app/worldmodel.js` swapped for older versions: red at 45fd0b096 and 2275904b5, green at f64c8efd8 and on trunk. The test is now a step of `test/fast.list` and its UNGATED exception is gone.

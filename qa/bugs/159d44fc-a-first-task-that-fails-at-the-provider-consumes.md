@@ -4,10 +4,10 @@ slug: a-first-task-that-fails-at-the-provider-consumes
 title: A first task that fails at the provider consumes the hand-off with no retry
 surface: onboarding
 severity: P2
-status: open
+status: fixed
 found: 2026-10-20
 lane: sweep/onboarding
-fix:
+fix: 503cc32bd
 origin: audit
 ---
 
@@ -31,7 +31,9 @@ Code: `frontend/app/pitchstore.js` `startHandoff` sets `state.handoffPending = f
 
 ## Verdict
 
-_Filled in when the bug leaves the backlog: what was true, and why it is closed._
+Fixed. `PitchStore.settleHandoffRun` settles the hand-off at the run's end instead of at launch. A provider failure brings YOUR FIRST TASK back with the task in its box, at the next boot, so it never covers the error or its Try again. A later task that gets past the provider completes it. A stop, or a failure that is not the provider's, does not bring it back.
+
+`test/first-task-recall.test.js` (fast gate) fails on the old code and passes on the new. Driven live on a seeded station in Chromium on Linux with a mock provider answering 503: the old code did not offer the task again after a reload, the new one did, and pressing Try again with the provider back completed the hand-off. Not verified: an installed build, or a page closed while the first run is still going (how that run ended is not known to the page, so it does not come back).
 
 ## Notes
 
