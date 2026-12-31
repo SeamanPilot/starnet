@@ -178,6 +178,10 @@ function world(over) {
   {
     T.throws(() => parseAnswer('{"action":"short","reason":""}'), 'an unknown action is refused');
     T.throws(() => parseAnswer('buy now!'), 'prose is refused');
+    let sent;
+    await makeBrain({ fetch: async (u, o) => { sent = JSON.parse(o.body); return { ok: true, json: async () => ({ message: { content: '{"action":"hold","reason":""}' } }) }; } })
+      .decide({ model: 'm', market: { price: 1 }, position: null });
+    T.eq(sent.options.num_ctx, 4096, 'the context stays small enough for an 8 GB card');
     const brain = makeBrain({ fetch: async () => ({ ok: false, status: 404, json: async () => ({ error: 'model "x" not found' }) }) });
     await refuses(brain.decide({ model: 'x', market: {}, position: null }), /not found/, 'Ollama errors are passed on');
   }

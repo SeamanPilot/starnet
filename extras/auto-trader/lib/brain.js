@@ -3,6 +3,7 @@
 'use strict';
 
 const OLLAMA = 'http://127.0.0.1:11434';
+const CONTEXT = 4096;   // tokens. The question is under 1,000, and a small window keeps an 8B model inside 8 GB of graphics memory
 const ACTIONS = ['buy', 'sell', 'hold'];
 const ANSWER = {
   type: 'object',
@@ -34,7 +35,7 @@ function makeBrain({ fetch, base = OLLAMA }) {
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(300000),
         body: JSON.stringify({
-          model, stream: false, think: false, format: ANSWER, options: { temperature: 0 },
+          model, stream: false, think: false, format: ANSWER, options: { temperature: 0, num_ctx: CONTEXT },
           messages: [{ role: 'system', content: RULES }, { role: 'user', content: JSON.stringify({ market: facts, position: held }) }]
         })
       });

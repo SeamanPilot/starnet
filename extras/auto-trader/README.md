@@ -10,7 +10,7 @@ No profit is proven. The window shows the result next to buy and hold, both afte
 
 ## Install
 
-1. Install [Ollama](https://ollama.com), then run `ollama pull qwen3:8b` (about 10 GB of graphics memory while it works).
+1. Install [Ollama](https://ollama.com), then run `ollama pull qwen3:8b` (fits a graphics card with 8 GB).
 2. In StarNet: CONNECT › ABILITIES › EXTENSIONS › COPY PLUGINS FOLDER PATH.
 3. Copy this `auto-trader` folder into that folder.
 4. Approve **Auto Trader** in EXTENSIONS, open its window, press START TRADING.
