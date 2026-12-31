@@ -1,0 +1,9 @@
+{
+  "name": "Auto Trader",
+  "version": "0.1.0",
+  "description": "BTC paper trader. A local model picks buy, sell or hold; fixed code sets size, stop and daily loss limit. Fake money only.",
+  "main": "index.js",
+  "screens": [
+    { "id": "main", "title": "AUTO TRADER", "entry": "ui/index.html", "size": "wide" }
+  ]
+}
