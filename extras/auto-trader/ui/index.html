@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Auto Trader</title>
+<style>
+  .up { color: var(--ok); } .down { color: var(--bad); }
+  .num { text-align: right; white-space: nowrap; }
+  #confirm-reset[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="sn-stack">
+  <div class="sn-row-flex">
+    <span class="sn-badge gold">FAKE MONEY</span>
+    <span class="sn-badge" id="state">LOADING</span>
+    <span class="sn-spacer"></span>
+    <button class="sn-btn primary" id="start" hidden>START TRADING</button>
+    <button class="sn-btn danger" id="halt" hidden>STOP AND SELL</button>
+  </div>
+
+  <div class="sn-error" id="error" hidden></div>
+
+  <div class="sn-stats">
+    <div class="sn-stat"><b id="equity">—</b><span>Balance</span></div>
+    <div class="sn-stat"><b id="ret">—</b><span>Trader, total</span></div>
+    <div class="sn-stat"><b id="hold">—</b><span>Buy and hold</span></div>
+    <div class="sn-stat"><b id="today">—</b><span>Today (UTC)</span></div>
+    <div class="sn-stat"><b id="days">—</b><span>Days run</span></div>
+    <div class="sn-stat"><b id="price">—</b><span>BTC price</span></div>
+  </div>
+
+  <div>
+    <h4 class="sn-sect">▮ Open position</h4>
+    <div class="sn-card" id="position">None</div>
+  </div>
+  <div>
+    <h4 class="sn-sect">▮ Last decision</h4>
+    <div class="sn-card" id="decision">None yet. The model is asked once an hour.</div>
+  </div>
+  <div>
+    <h4 class="sn-sect">▮ Trades</h4>
+    <table class="sn-table">
+      <thead><tr><th>Closed</th><th class="num">In</th><th class="num">Out</th><th class="num">Result</th><th>Why</th></tr></thead>
+      <tbody id="trades"></tbody>
+    </table>
+  </div>
+
+  <div>
+    <h4 class="sn-sect">▮ Setup</h4>
+    <div class="sn-card sn-stack">
+      <p class="sn-hint" id="limits"></p>
+      <form class="sn-row-flex" id="model-form">
+        <label class="sn-field"><span class="sn-label">Ollama model</span><input class="sn-input" id="model" maxlength="100" autocomplete="off"></label>
+        <button class="sn-btn" type="submit">SAVE MODEL</button>
+      </form>
+      <form class="sn-row-flex" id="reset-form">
+        <label class="sn-field"><span class="sn-label">Fake balance, USD</span><input class="sn-input" id="cash" type="number" min="100" max="10000000" step="any" value="10000"></label>
+        <button class="sn-btn" type="submit">RESET ACCOUNT</button>
+      </form>
+      <div class="sn-row-flex" id="confirm-reset" hidden>
+        <span>Erase balance and trade history?</span>
+        <button class="sn-btn danger xs" id="reset-yes">ERASE</button>
+        <button class="sn-btn xs" id="reset-no">CANCEL</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
