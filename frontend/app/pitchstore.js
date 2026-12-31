@@ -23,6 +23,7 @@ const PitchStore = (() => {
   const KEY = 'starnet.pitch.v1';
   let state = null;            // { v:1, pitched:bool } — the fire-once flag (self-persisted)
   let deps = {};               // accessors/actions injected by app.js (kept app-private otherwise)
+  let trying = '';             // the first task that is out right now, until its run ends (never persisted: a reload cannot prove how it ended)
   let firing = false;          // re-entrancy guard while a pitch is mid-flight (a new run.end can't double-fire)
 
   function load() { try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (_) { return null; } }
@@ -36,6 +37,7 @@ const PitchStore = (() => {
     if (raw && typeof raw === 'object' && typeof raw.firstMove === 'string' && raw.firstMove) s.firstMove = raw.firstMove;   // V3 B10: the interview-grabbed first move (survives reload)
     if (raw && raw.handoffPending) s.handoffPending = true;
     if (raw && typeof raw.handoffDraft === 'string') s.handoffDraft = raw.handoffDraft;
+    if (raw && raw.handoffFailed) s.handoffFailed = true;   // the hand-off is back because its run failed at the provider
     return s;
   }
 
@@ -55,7 +57,7 @@ const PitchStore = (() => {
   function init(opts) {
     deps = opts || {};
     state = hydrate(load());
-    firing = false;
+    firing = false; trying = '';
     if (typeof U !== 'undefined' && U.bus && U.bus.on) U.bus.on('agent.run.end', onRunEnd);
   }
 
@@ -117,7 +119,27 @@ const PitchStore = (() => {
      words — later. */
   const PITCH_SETTLE_MS = 60000;
   let pitchTimer = null, pendingPitch = null;
+  /* A FIRST TASK THE PROVIDER FAILED IS STILL THE FIRST TASK (bug 159d44fc). The hand-off is spent when the task goes out, so
+     a run the model provider failed used to leave a beginner with no first task and no review. Its run end now settles it: a
+     provider failure brings the hand-off back with the task in its box (offered at the next boot, like any pending hand-off,
+     so it never covers the error and its Try again), and any later task that gets past the provider completes it. A run the
+     Commander stopped, or one that failed for another reason, does not bring it back. */
+  function settleHandoffRun(p) {
+    if (!ready() || !(trying || state.handoffFailed)) return;
+    if (!p || (p.agentId || 'agent') !== 'agent') return;
+    if (deps.wasTaskRun && !deps.wasTaskRun(p.runId)) return;
+    if (typeof RunOutcome === 'undefined') return;
+    const out = RunOutcome.ofEnd(p, null);
+    const task = trying; trying = '';
+    if (out.outcome === 'failed' && RunOutcome.isProviderCode(out.failureCode)) {
+      if (task) { state.handoffPending = true; state.handoffFailed = true; state.handoffDraft = task; save(); }
+      return;
+    }
+    if (!state.handoffFailed || out.outcome === 'stopped' || out.outcome === 'failed') return;
+    state.handoffPending = false; delete state.handoffFailed; delete state.handoffDraft; save();
+  }
   function onRunEnd(p) {
+    settleHandoffRun(p);
     if (!decide(p).go) return;
     pendingPitch = p;
     if (pitchTimer) clearTimeout(pitchTimer);
@@ -348,7 +370,7 @@ const PitchStore = (() => {
           return { action: 'start', task: state.handoffDraft };
         }
         if (pick.value === 'tour') return { action: 'tour' };
-        if (pick.skip) { state.handoffPending = false; state.starterDone = true; save(); return { action: 'explore' }; }
+        if (pick.skip) { state.handoffPending = false; state.starterDone = true; delete state.handoffFailed; save(); return { action: 'explore' }; }
         if (pick.help) {
           note = 'tell me something you’re curious about, something you’re making, or something you’d like help with. a rough idea is enough.';
           if (typeof Harness !== 'undefined' && Harness.chat && Harness.configured && Harness.configured()) {
@@ -383,7 +405,8 @@ const PitchStore = (() => {
         firstTrial: !!(state.firstMove && typeof Dossier !== 'undefined' && deps.getPurpose && deps.getPurpose() === Dossier.EXPLORING)
       });
     if (sent) {
-      state.handoffPending = false; state.starterDone = true; delete state.firstMove; save();
+      state.handoffPending = false; state.starterDone = true; delete state.firstMove; delete state.handoffFailed; save();
+      trying = String(task).trim();   // settleHandoffRun brings the hand-off back if the provider fails this run
       // the first task went out for the Commander, not from the composer: put it in the composer's ArrowUp recall like a
       // typed send, so a first run that fails at the provider never makes a beginner retype it (bug 159d44fc)
       if (typeof Chat !== 'undefined' && Chat.rememberSent) { try { Chat.rememberSent(task); } catch (_) {} }
@@ -400,14 +423,15 @@ const PitchStore = (() => {
   function noteCommsTask(text) {
     if (!ready() || !state.handoffPending || !String(text == null ? '' : text).trim()) return false;
     if (typeof Harness !== 'undefined' && Harness.configured && !Harness.configured()) return false;
-    state.handoffPending = false; state.starterDone = true; delete state.firstMove; delete state.handoffDraft; save();
+    state.handoffPending = false; state.starterDone = true; delete state.firstMove; delete state.handoffDraft; delete state.handoffFailed; save();
+    trying = String(text).trim();   // the same first task, so the same rule when the provider fails it
     return true;
   }
   function handoffPending() { return !!(state && state.handoffPending); }
 
   // S2: a brand-new hero re-earns its First Pitch. Drop the self-persisted flag (Save.clear() only wipes the
   // main save envelope; this store owns its own key, like curiositystore).
-  function reset() { asideThisSession = false; if (helpCtl) { try { helpCtl.abort(); } catch (_) {} helpCtl = null; } state = (typeof Pitch !== 'undefined') ? Pitch.fresh() : { v: 1, pitched: false }; firing = false; if (pitchTimer) { clearTimeout(pitchTimer); pitchTimer = null; } pendingPitch = null; try { localStorage.removeItem(KEY); } catch (_) {} }
+  function reset() { asideThisSession = false; trying = ''; if (helpCtl) { try { helpCtl.abort(); } catch (_) {} helpCtl = null; } state = (typeof Pitch !== 'undefined') ? Pitch.fresh() : { v: 1, pitched: false }; firing = false; if (pitchTimer) { clearTimeout(pitchTimer); pitchTimer = null; } pendingPitch = null; try { localStorage.removeItem(KEY); } catch (_) {} }
 
   // has the one-time First Pitch already fired? (read by the ongoing-suggestion engine — graduation gates it).
   function done() { return !!(state && state.pitched); }
