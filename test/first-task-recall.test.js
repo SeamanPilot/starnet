@@ -6,7 +6,9 @@
    retype their very first task. This proves:
      1. a launched hand-off records the exact task in the composer's recall (Chat.rememberSent), once;
      2. a launch that did not go out records nothing (the task goes back into the composer instead, as before);
-     3. chat.js exposes rememberSent as the composer's own recordSent (same dedupe, same cap, same reset rules). */
+     3. chat.js exposes rememberSent as the composer's own recordSent (same dedupe, same cap, same reset rules);
+     4. a run the PROVIDER failed brings the hand-off back with the task in its box, also after a reload; a retry that gets
+        through completes it; a stop, a success or another agent's failure does not bring it back. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -44,6 +46,45 @@ const { PitchStore } = require('../frontend/app/pitchstore.js');
     PitchStore.reset(); PitchStore.init({ getPurpose: () => '', launchDirective: () => true }); PitchStore.armFirstMove('x');
     A.eq(PitchStore.startHandoff('another task'), true, 'a Chat without rememberSent still launches');
     delete global.Chat;
+  }
+
+  // ---- 4. a provider failure brings the hand-off back ----
+  {
+    global.RunOutcome = require('../frontend/app/runoutcome.js');
+    global.Chat = { isBusy: () => false, prefill() {}, rememberSent() {} };
+    const tasks = new Set(['r1', 'r2', 'r3']);
+    const deps = { getPurpose: () => '', launchDirective: () => true, wasTaskRun: id => tasks.has(id) };
+    const end = (runId, reason, failureCode, agentId) => U.bus.emit('agent.run.end', { agentId: agentId || 'agent', runId, reason, turns: 0, usd: 0, ...(failureCode ? { failureCode } : {}) });
+    const task = 'Sort my notes into three piles';
+    const launch = () => { global.U.bus = A.makeBus(); PitchStore.reset(); PitchStore.init(deps); A.eq(PitchStore.startHandoff(task), true, 'the first task goes out'); };
+
+    launch();
+    end('chatter', 'error', 'unreachable'); end('r1', 'error', 'unreachable', 'crew-2');
+    A.eq(PitchStore.handoffPending(), false, 'a run that is not the first task does not settle it');
+    end('r1', 'error', 'unreachable');
+    A.eq([PitchStore.handoffPending(), PitchStore._state().handoffDraft], [true, task], 'a provider failure brings the hand-off back, the task in its box');
+    global.U.bus = A.makeBus(); PitchStore.init(deps);
+    A.eq([PitchStore.handoffPending(), PitchStore._state().handoffDraft], [true, task], '...and it is still there after a reload');
+    end('r2', 'error', 'rate_limit');
+    A.eq(PitchStore.handoffPending(), true, 'a retry the provider fails too keeps it');
+    end('r2', 'cancelled');
+    A.eq(PitchStore.handoffPending(), true, 'a stopped retry keeps it');
+    end('r3', 'done');
+    A.eq(PitchStore.handoffPending(), false, 'a retry that gets through completes it');
+    global.U.bus = A.makeBus(); PitchStore.init(deps);
+    A.eq(PitchStore.handoffPending(), false, '...for good');
+
+    for (const [reason, code] of [['done'], ['clarifying'], ['cancelled'], ['error', 'incomplete_work']]) {
+      launch(); end('r1', reason, code);
+      A.eq(PitchStore.handoffPending(), false, 'a first task that ended "' + (code || reason) + '" does not come back');
+    }
+
+    // the Commander sends it again from the message box and the provider fails that one too
+    launch(); end('r1', 'error', 'overloaded');
+    A.eq(PitchStore.noteCommsTask('Sort my notes, please'), true, 'sending it from COMMS completes the hand-off');
+    end('r2', 'error', 'overloaded');
+    A.eq([PitchStore.handoffPending(), PitchStore._state().handoffDraft], [true, 'Sort my notes, please'], '...until the provider fails that run as well');
+    PitchStore.reset(); delete global.Chat;
   }
 
   // ---- 3. chat.js: rememberSent IS the composer's recordSent ----

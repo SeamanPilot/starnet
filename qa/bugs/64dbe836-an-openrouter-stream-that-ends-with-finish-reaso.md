@@ -4,10 +4,10 @@ slug: an-openrouter-stream-that-ends-with-finish-reaso
 title: An OpenRouter stream that ends with finish_reason error is recorded as an empty run, and the provider's stated reason is dropped
 surface: providers
 severity: P2
-status: open
+status: fixed
 found: 2026-10-29
 lane: release-0142-copy
-fix:
+fix: 82612b9df
 origin: audit
 ---
 
@@ -36,7 +36,7 @@ On OpenRouter, Gemini 2.5 Flash (served by Google AI Studio) answered a one-tool
 
 ## Verdict
 
-_Filled in when the bug leaves the backlog: what was true, and why it is closed._
+Fixed by 82612b9df and extended by 25863942d (one more ask, then the fallback model). `chatFinishEvent` in `sidecar/providers/provider.js` turns an explicit `finish_reason: "error"` into `finishError` with the provider's native code, and `sidecar/loop.js` ends the run with `agent.run.error` naming it. `test/openrouter-inband-error.test.js` (fast gate) covers it on the openai-compatible adapter too. Not re-run against live Gemini. The DeepSeek half of this record has a different cause and is still open under its own record: "DeepSeek tool calls written into the reasoning channel end the run empty".
 
 ## Notes
 

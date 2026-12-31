@@ -4,7 +4,7 @@
 One tracked file per bug under `qa/bugs/`; this is only the index. File a new bug with
 `node scripts/qa/bugs.mjs --new --title "..." --surface <surface>`.
 
-**55** open (open+claimed) of 526 total — 0 P0 · 4 P1 · 51 P2
+**53** open (open+claimed) of 527 total — 0 P0 · 4 P1 · 49 P2
 
 Engineering status is separate from delivery and customer recovery. Legacy rows without origin are not a customer census.
 
@@ -457,17 +457,16 @@ User/owner reports: **187** · source fixed: **141** · installer verified: **7*
 | P2 | open | channels | [A connector sign-in is lost after relaunching the app (Higgsfield, Windows)](bugs/a91987a1-connector-sign-in-lost-after-relaunch-windows.md) | op10-register | — |
 | P2 | open | channels | [A group COMMS chat says FAILED while a direct chat with the same agent works](bugs/96e37a67-group-comms-says-failed-direct-chat-works.md) | op10-register | — |
 | P2 | open | channels | [Zoho Mail bootstrap tool reportedly requires undiscoverable account](bugs/54564ff9-zoho-mail-bootstrap-tool-reportedly-requires-und.md) | agent/reliability-audit-0919 | — |
-| P2 | open | onboarding | [A first task that fails at the provider consumes the hand-off with no retry](bugs/159d44fc-a-first-task-that-fails-at-the-provider-consumes.md) | sweep/onboarding | — |
 | P2 | open | onboarding | [An API key will not wake the Overseer and the reporter is given no reason](bugs/79a2d84f-api-key-will-not-wake-overseer-no-reason.md) | op10-register | — |
 | P2 | open | onboarding | [Google Drive authorization is hard blocked for a fresh personal account](bugs/f2ac6356-google-drive-authorization-is-hard-blocked-for-a.md) | release-0135-prep | — |
 | P2 | open | onboarding | [The model-choice button in setup does nothing](bugs/980299de-setup-model-choice-button-does-nothing.md) | op10-register | — |
 | P2 | open | onboarding | [Customer reports unusable visibility without build or platform details](bugs/6bb9d2a1-visibility-failure-without-diagnostics.md) | release-0120-prep-0915 | — |
 | P2 | open | providers | [Agents print code as text instead of calling tools after the first turns; /clear restores tool calls](bugs/3245d6cf-agents-print-code-instead-of-calling-tools.md) | op10-register | — |
-| P2 | open | providers | [An OpenRouter stream that ends with finish_reason error is recorded as an empty run, and the provider's stated reason is dropped](bugs/64dbe836-an-openrouter-stream-that-ends-with-finish-reaso.md) | release-0142-copy | — |
 | P2 | open | providers | [On the ChatGPT-plan route image_generate returns text and no image](bugs/4ef0d2a2-chatgpt-plan-image-generate-returns-no-image.md) | op10-register | — |
 | P2 | open | providers | [Connector sign-in is lost after credential-store recovery](bugs/e7b2ffcd-connector-sign-in-is-lost-after-credential-store.md) | release-0135-prep | — |
 | P2 | open | providers | [A custom OpenAI-compatible endpoint (Hermes Agent) logs an invalid API key for StarNet's provider check](bugs/484242ca-custom-endpoint-rejects-key-at-provider-check.md) | op10-register | — |
 | P2 | open | providers | [A custom provider answers 503 on two Windows PCs while the same setup works on a Mac](bugs/b6c5a99c-custom-provider-503-on-windows-works-on-mac.md) | op10-register | — |
+| P2 | open | providers | [DeepSeek tool calls written into the reasoning channel end the run empty](bugs/ea51acf0-deepseek-tool-calls-written-into-the-reasoning-c.md) | claude/project-thread-85oum0 | — |
 | P2 | open | providers | [Funded account runs fail again after a credit-limit workaround](bugs/a5060cc3-funded-account-runs-fail-again-after-a-credit-li.md) | release-0135-prep | — |
 | P2 | open | providers | [Managed Sonnet request still returns an uncorrelated HTTP 400](bugs/fd9c4b4d-managed-sonnet-400-unresolved.md) | reliability-followup | — |
 | P2 | open | providers | [Ollama run times out with no chat POST observed by reporter](bugs/5274c7b7-ollama-chat-request-not-observed.md) | release-0120-prep-0915 | — |
@@ -492,7 +491,6 @@ User/owner reports: **187** · source fixed: **141** · installer verified: **7*
 | P2 | open | sessions | [Saved station opening is blocked despite a reachable engine](bugs/4c0efd8c-saved-station-opening-is-blocked-despite-a-reach.md) | release-0135-prep | — |
 | P2 | open | voice | [/api/tts asks only the first credentialed keyed provider: a station holding OpenRouter and Gemini keys drops to Edge's different voice when OpenRouter fails](bugs/243de8bd-api-tts-asks-only-the-first-credentialed-keyed-p.md) | sweep/voice | — |
 | P2 | open | world | [The browser station freezes for 20 s or more on load with a long conversation, and the link light flaps to LINK DOWN](bugs/0312da16-browser-station-freezes-on-load-long-chat.md) | op10-register | — |
-| P2 | open | world | [Kepler Relay preset: the fabrication room is walkable but not reachable from command](bugs/48b6ecac-kepler-relay-preset-the-fabrication-room-is-walk.md) | gate-seams | — |
 | P2 | open | world | [A placed Console still reads NEEDS PROP for Task Delegation ("No computer in this agent's workspace")](bugs/8d056f9d-placed-console-still-reads-needs-prop.md) | op10-register | — |
 | P2 | open | world | [Opening the Quests tab makes the whole app lag for 10 to 20 seconds per click](bugs/64bc6c91-quests-tab-makes-the-app-lag.md) | op10-register | — |
 | P2 | open | world | [After the 0.13.3 update the station map lost its floors and items and moves slowly](bugs/067390f5-station-map-broken-and-slow-after-0133-update.md) | op10-register | — |
@@ -542,6 +540,7 @@ User/owner reports: **187** · source fixed: **141** · installer verified: **7*
 | P2 | fixed | channels | [With /mention off, a group command @-addressed to another bot (/new@otherbot, /stop@otherbot) runs on this bot](bugs/bbf17048-with-mention-off-a-group-command-addressed-to-an.md) | sweep/channels | debe64ba4 |
 | P2 | fixed | onboarding | [A crash between START FRESH's two renames brings an erased station back](bugs/c5dc6017-a-crash-between-start-fresh-s-two-renames-brings.md) | agent/station-lifecycle-record-1031 | d7bdf9eaa |
 | P2 | fixed | onboarding | [A crew pushed before the first save traps the next boot in Recovery Mode](bugs/a1dfe9c3-a-crew-pushed-before-the-first-save-traps-the-ne.md) | agent/station-lifecycle-record-1031 | ff173210e |
+| P2 | fixed | onboarding | [A first task that fails at the provider consumes the hand-off with no retry](bugs/159d44fc-a-first-task-that-fails-at-the-provider-consumes.md) | sweep/onboarding | 503cc32bd |
 | P2 | fixed | onboarding | [A grabbed awakening offer becomes the Commander's first task in the agent's own voice](bugs/90efe1f0-a-grabbed-awakening-offer-becomes-the-commander.md) | sweep/onboarding | 22b3454a9 |
 | P2 | fixed | onboarding | [A wall-of-text onboarding answer rides every system prompt uncapped](bugs/8faefe89-a-wall-of-text-onboarding-answer-rides-every-sys.md) | sweep/onboarding | 773e82859 |
 | P2 | fixed | onboarding | [An emoji-only or punctuation-only answer is saved as the Commander's stated belief](bugs/289ed1ab-an-emoji-only-or-punctuation-only-answer-is-save.md) | sweep/onboarding | 8130d66ee |
@@ -560,6 +559,7 @@ User/owner reports: **187** · source fixed: **141** · installer verified: **7*
 | P2 | fixed | providers | [A sign-in token-endpoint 429 tells a subscription user their account is out of credit](bugs/7631293b-a-sign-in-token-endpoint-429-tells-a-subscriptio.md) | sweep/providers | 8650b980a |
 | P2 | fixed | providers | [An OpenRouter in-band error loses its status and the upstream's words, so an in-band 401 is retried for about 100 seconds](bugs/cf675264-an-openrouter-in-band-error-loses-its-status-and.md) | sweep/providers | c486a4f0a |
 | P2 | fixed | providers | [An OpenRouter key credit limit or an upstream region refusal reads as a rejected API key](bugs/7d396570-an-openrouter-key-credit-limit-or-an-upstream-re.md) | sweep/providers | 613beeac9 |
+| P2 | fixed | providers | [An OpenRouter stream that ends with finish_reason error is recorded as an empty run, and the provider's stated reason is dropped](bugs/64dbe836-an-openrouter-stream-that-ends-with-finish-reaso.md) | release-0142-copy | 82612b9df |
 | P2 | fixed | providers | [Anthropic key check answers HTTP 404 when ANTHROPIC_BASE_URL is set the SDK way (no /v1)](bugs/78f366cb-anthropic-base-url-without-v1-answers-404.md) | op10-register | bea0c0f2b |
 | P2 | fixed | providers | [Background provider updates erase settings save receipts](bugs/dbca103d-background-provider-updates-erase-settings-save.md) | spend-governor-1103 | 67d74dffe |
 | P2 | fixed | providers | [BYOK image recovery omits the supported OpenRouter key option](bugs/3a2837bd-byok-image-recovery-only-offers-paid-link.md) | audit-0112-0910 | d503f00c5 |
@@ -697,6 +697,7 @@ User/owner reports: **187** · source fixed: **141** · installer verified: **7*
 | P2 | fixed | world | [Finished sorter starters leave valid jobs without an OUTBOX](bugs/e5d8daf5-finished-sorter-starters-leave-valid-jobs-withou.md) | conveyor-caps-1012 | 9ac0faeec |
 | P2 | fixed | world | [Glass panel height resets after closing and reopening](bugs/12203375-glass-panel-height-resets-on-reopen.md) | audit-0112-0910 | 871561348 |
 | P2 | fixed | world | [Joined branch product crates ship before the barrier releases](bugs/4ba4989f-joined-branch-product-crates-ship-before-the-bar.md) | conveyor-caps-1012 | f88c461fb |
+| P2 | fixed | world | [Kepler Relay preset: the fabrication room is walkable but not reachable from command](bugs/48b6ecac-kepler-relay-preset-the-fabrication-room-is-walk.md) | gate-seams | f64c8efd8 |
 | P2 | fixed | world | [Linux v0.14.2: the station view shows RENDER FAULT and never draws (TypeError in bakeHullExtrusion)](bugs/b1cf5cd6-linux-station-render-fault-in-hull-bake.md) | op10-register | fd2f2c0c4 |
 | P2 | fixed | world | [Local model silence loses its specific recovery guidance](bugs/814b4035-local-model-silence-loses-its-specific-recovery.md) | agent/batch3-runtime-fixtures-1103 | fb33da958e1b8998a661e793d8a5f0a0aa44129a |
 | P2 | fixed | world | [Local settings save failure still permits saved confirmation](bugs/476c4f01-local-settings-save-failure-still-permits-saved.md) | agent/seam-audit-0912-b | b5c5cba75 |
@@ -739,8 +740,8 @@ User/owner reports: **187** · source fixed: **141** · installer verified: **7*
 | safecell | 5 |
 | sessions | 3 |
 | skills | 0 |
-| onboarding | 6 |
-| world | 5 |
+| onboarding | 5 |
+| world | 4 |
 | voice | 1 |
 | release | 11 |
 
